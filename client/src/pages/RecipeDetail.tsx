@@ -2,23 +2,33 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import HeartButton from '../components/HeartButton';
 import PlateIllustration from '../components/PlateIllustration';
+import RecipeCost from '../components/RecipeCost';
 import Reviews from '../components/Reviews';
 import SaveToCollection from '../components/SaveToCollection';
 import ShareButton from '../components/ShareButton';
+import Substitutions from '../components/Substitutions';
 import { categoryName, dietOf, fetchRecipe } from '../services/api';
 import type { RecipeDetail as Recipe } from '../types';
 import { optimizeImage } from '../utils/image';
 import { plateFor } from '../utils/plate';
 import { BASE_SERVINGS, scaleMeasure } from '../utils/scale';
+import { convertMeasure, type UnitMode } from '../utils/units';
 import NotFound from './NotFound';
 
 const container = 'mx-auto max-w-7xl px-5 sm:px-10';
+
+const unitModes: [UnitMode, string][] = [
+  ['original', 'Da receita'],
+  ['metric', 'Gramas e ml'],
+  ['cups', 'Xícaras e colheres'],
+];
 
 export default function RecipeDetail() {
   const { slug = '' } = useParams();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined); // undefined = carregando
   const [error, setError] = useState(false);
   const [servings, setServings] = useState(BASE_SERVINGS);
+  const [unitMode, setUnitMode] = useState<UnitMode>('original');
   const [done, setDone] = useState<Set<number>>(new Set());
 
   useEffect(() => {
@@ -190,14 +200,49 @@ export default function RecipeDetail() {
             Quantidades recalculadas a partir de {BASE_SERVINGS} porções (valor estimado).
           </p>
 
-          <ul className="mt-5 divide-y divide-line">
-            {recipe.ingredients.map((ing, i) => (
-              <li key={`${ing.name}-${i}`} className="flex items-baseline justify-between gap-4 py-3">
-                <span>{ing.name}</span>
-                <span className="shrink-0 font-semibold text-caramel">{scaleMeasure(ing.measure, factor)}</span>
-              </li>
+          <div role="group" aria-labelledby="medidas-label" className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
+            <span id="medidas-label" className="mr-1 text-[15px] font-semibold">
+              Medidas
+            </span>
+            {unitModes.map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={unitMode === mode}
+                onClick={() => setUnitMode(mode)}
+                className={`rounded-full border-[1.5px] px-4 py-1.5 text-[15px] font-semibold ${
+                  unitMode === mode ? 'border-espresso bg-espresso text-cream' : 'border-[#C9AE8E] text-roast'
+                }`}
+              >
+                {label}
+              </button>
             ))}
+          </div>
+          {unitMode !== 'original' && (
+            <p className="mt-2 text-[13px] text-cacau">
+              Conversões aproximadas: o símbolo ≈ indica que o peso depende do ingrediente e de como ele é medido.
+            </p>
+          )}
+
+          <ul className="mt-5 divide-y divide-line">
+            {recipe.ingredients.map((ing, i) => {
+              const shown = convertMeasure(scaleMeasure(ing.measure, factor), ing.name, unitMode);
+              return (
+                <li key={`${ing.name}-${i}`} className="py-3">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span>{ing.name}</span>
+                    <span className="shrink-0 font-semibold text-caramel">
+                      {shown.approx ? '≈ ' : ''}
+                      {shown.text}
+                    </span>
+                  </div>
+                  <Substitutions name={ing.name} />
+                </li>
+              );
+            })}
           </ul>
+
+          <RecipeCost ingredients={recipe.ingredients} factor={factor} servings={servings} />
         </section>
 
         <section className="min-w-0 flex-[2_1_480px]">

@@ -46,6 +46,27 @@ cd client && npm install && npm run dev    # http://localhost:5173
 - API: `GET/POST /api/collections`, `GET/PATCH/DELETE /api/collections/:id`, `POST /api/collections/:id/recipes`,
   `DELETE /api/collections/:id/recipes/:recipeId`.
 
+## Calculadora de custos
+
+- **Meus preços** (`/costs`, exige login): cadastre quanto você paga por ingrediente em cada loja (preço, tamanho da embalagem e unidade).
+  O site calcula o preço por kg, litro ou unidade. Salvar de novo o mesmo ingrediente na mesma loja atualiza o preço. Limite de 300 preços.
+- **Na página da receita:** "Custo estimado" com total, custo por porção (acompanha o ajuste de porções), comparação entre lojas,
+  detalhe por ingrediente com "Informar preço" na hora, e margem de lucro (preço sugerido = custo por porção x (1 + margem)).
+- O site não traz preços prontos, porque eles variam por região e por loja: a conta usa só os preços que você cadastrou.
+- Como combina ingrediente e preço: pelo nome (ignora acentos e plural; vale o nome mais específico, "leite condensado" antes de "leite").
+  Quantidade em xícara ou colher é convertida em peso pela densidade média (`client/src/utils/units.ts`). Ingredientes usados em
+  unidades (ovos, latas) pedem preço por unidade; "a gosto" não entra na conta.
+- API (login obrigatório): `GET/POST /api/prices`, `DELETE /api/prices/:id`.
+
+## Conversão de unidades e substituições (página da receita)
+
+- **Medidas:** alterna entre "Da receita", "Gramas e ml" e "Xícaras e colheres" (`client/src/utils/units.ts`). Entende português e inglês
+  (xícara, colher de sopa/chá, cup, tbsp, tsp, oz, lb, ml, g, kg). Para converter volume em peso usa a densidade média de cada
+  ingrediente (farinha, açúcar, manteiga etc.); o símbolo ≈ marca esses valores. Se não houver número, unidade conhecida ou
+  densidade, a medida original é mantida.
+- **Trocar este ingrediente:** sugestões de substituição com etiquetas (vegano, sem lactose, sem glúten, sem ovo, sem álcool),
+  em `client/src/utils/substitutions.ts`. Para incluir mais, acrescente uma entrada na lista `ENTRIES`.
+
 ## Busca por ingredientes
 
 - A barra da Home ("Tenho frango, arroz e tomate…") leva a `/search?ingredients=...`, que lista as receitas ordenadas pelos

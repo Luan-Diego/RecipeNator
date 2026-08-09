@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Calendar from './pages/Calendar';
 import CollectionDetail from './pages/CollectionDetail';
 import Collections from './pages/Collections';
+import Costs from './pages/Costs';
 import CreateRecipe from './pages/CreateRecipe';
 import Discover from './pages/Discover';
 import Favorites from './pages/Favorites';
@@ -32,6 +33,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Favorites />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/costs"
+            element={
+              <ProtectedRoute>
+                <Costs />
               </ProtectedRoute>
             }
           />
@@ -79,7 +88,7 @@ export default function App() {
           />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          {/* Próximas rotas (documento, seção 10): /discover, /create-recipe /costs, painel de admin... */}
+          {/* Próximas rotas (documento, seção 10): /discover, /create-recipe, painel de admin... */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
