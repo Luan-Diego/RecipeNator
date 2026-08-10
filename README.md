@@ -56,6 +56,9 @@ cd client && npm install && npm run dev    # http://localhost:5173
 - Como combina ingrediente e preço: pelo nome (ignora acentos e plural; vale o nome mais específico, "leite condensado" antes de "leite").
   Quantidade em xícara ou colher é convertida em peso pela densidade média (`client/src/utils/units.ts`). Ingredientes usados em
   unidades (ovos, latas) pedem preço por unidade; "a gosto" não entra na conta.
+- **Custo do cardápio semanal:** no planejador (`/meal-planner`) e na lista de compras (`/shopping-list`), o bloco "Custo do cardápio"
+  soma as receitas da semana nas porções escolhidas: total, média por porção, comparação entre lojas e custo por dia e por receita.
+  Lista os ingredientes que ainda estão sem preço.
 - API (login obrigatório): `GET/POST /api/prices`, `DELETE /api/prices/:id`.
 
 ## Conversão de unidades e substituições (página da receita)

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import PlanCost from '../components/PlanCost';
 import { mealPlanApi, type PlanEntry } from '../services/mealPlan';
 import { aggregateIngredients } from '../utils/shopping';
 import { addDays, formatWeek, mondayOf } from '../utils/week';
@@ -132,6 +133,7 @@ export default function ShoppingList() {
             <p className="mt-4 text-sm text-cacau">
               Quantidades somadas só quando a unidade é a mesma. Receitas importadas usam as medidas da fonte (em inglês).
             </p>
+            <PlanCost entries={entries ?? []} />
           </>
         )}
       </div>

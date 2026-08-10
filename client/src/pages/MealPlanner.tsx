@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import PlanCost from '../components/PlanCost';
 import { Link } from 'react-router-dom';
 import { fetchRecipePage } from '../services/api';
 import { mealPlanApi, type Meal, type PlanEntry } from '../services/mealPlan';
@@ -237,6 +238,8 @@ export default function MealPlanner() {
           );
         })}
       </div>
+
+      <PlanCost entries={entries} />
     </section>
   );
 }
