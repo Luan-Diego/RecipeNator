@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import HeartButton from '../components/HeartButton';
 import PlateIllustration from '../components/PlateIllustration';
 import RecipeCost from '../components/RecipeCost';
+import RecipeNutrition from '../components/RecipeNutrition';
 import Reviews from '../components/Reviews';
 import SaveToCollection from '../components/SaveToCollection';
 import ShareButton from '../components/ShareButton';
@@ -243,6 +244,7 @@ export default function RecipeDetail() {
           </ul>
 
           <RecipeCost ingredients={recipe.ingredients} factor={factor} servings={servings} />
+          <RecipeNutrition ingredients={recipe.ingredients} factor={factor} servings={servings} language={recipe.language} />
         </section>
 
         <section className="min-w-0 flex-[2_1_480px]">

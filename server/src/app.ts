@@ -7,6 +7,7 @@ import authRouter from './routes/auth.js';
 import categoriesRouter from './routes/categories.js';
 import collectionsRouter from './routes/collections.js';
 import discoverRouter from './routes/discover.js';
+import nutritionRouter from './routes/nutrition.js';
 import pricesRouter from './routes/prices.js';
 import favoritesRouter from './routes/favorites.js';
 import healthRouter from './routes/health.js';
@@ -32,6 +33,7 @@ app.use('/api/discover', discoverRouter);
 app.use('/api/favorites', favoritesRouter);
 app.use('/api/collections', collectionsRouter);
 app.use('/api/prices', pricesRouter);
+app.use('/api/nutrition', nutritionRouter);
 app.use('/api/meal-plan', mealPlanRouter);
 // Próximas rotas: /api/tags ...
 

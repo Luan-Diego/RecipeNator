@@ -10,6 +10,8 @@ const schema = z.object({
   SEED_CURATED: z.enum(['true', 'false']).default('true'),
   // Chave gratuita do Pixabay (pixabay.com), usada só pelo comando `npm run photos`
   PIXABAY_API_KEY: z.string().trim().optional(),
+  // Chave gratuita da USDA FoodData Central (fdc.nal.usda.gov/api-key-signup). Vazia usa a chave de teste, que tem limite baixo.
+  USDA_API_KEY: z.string().trim().optional(),
   // Upload de fotos (opcional): preencha os três para ligar
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
   CLOUDINARY_API_KEY: z.string().trim().optional(),

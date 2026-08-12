@@ -77,6 +77,18 @@ cd client && npm install && npm run dev    # http://localhost:5173
 - API: `GET /api/recipes/by-ingredients?items=frango,arroz,tomate`. Ignora acentos e maiúsculas e aceita plural.
 - Funciona melhor com as receitas em português (da casa e de usuários). As importadas da TheMealDB estão em inglês.
 
+## Informação nutricional
+
+- Na página da receita, o bloco "Informação nutricional" mostra calorias, proteínas, carboidratos, gorduras, fibras, açúcares e sódio,
+  por porção ou da receita toda, e acompanha o ajuste de porções. São sempre estimativas, não orientação médica.
+- Fonte: USDA FoodData Central (domínio público). O servidor traduz o ingrediente para o termo da USDA
+  (`server/src/data/foodQueries.ts`), consulta uma vez e guarda no MongoDB (coleção `foods`), então as próximas leituras não chamam a USDA.
+- Chave gratuita (opcional) em fdc.nal.usda.gov/api-key-signup, em `USDA_API_KEY` no `server/.env`. Vazia usa a chave de teste, com limite baixo.
+- Quantidades viram gramas pela conversão de `client/src/utils/units.ts` e por pesos médios de itens contados em unidades
+  (ovo, cenoura, dente de alho, lata) em `client/src/utils/nutrition.ts`. Água entra como zero.
+  Ingredientes sem dados ou sem quantidade ("a gosto") ficam de fora, e o site lista quais.
+- API: `POST /api/nutrition/lookup` com `{ "names": ["Arroz"], "lang": "pt" }`.
+
 ## Receitas da TheMealDB (API gratuita)
 
 Com a API e o MongoDB rodando, importe algumas receitas por categoria:
