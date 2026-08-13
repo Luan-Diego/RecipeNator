@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import HeartButton from '../components/HeartButton';
 import PlateIllustration from '../components/PlateIllustration';
 import RecipeCost from '../components/RecipeCost';
+import ReportButton from '../components/ReportButton';
 import RecipeNutrition from '../components/RecipeNutrition';
 import Reviews from '../components/Reviews';
 import SaveToCollection from '../components/SaveToCollection';
@@ -162,6 +163,7 @@ export default function RecipeDetail() {
               .
             </p>
           )}
+          <ReportButton kind="recipe" targetId={recipe._id} label="Denunciar esta receita" />
         </div>
       </header>
 

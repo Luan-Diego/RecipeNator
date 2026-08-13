@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { reviewsApi, type Review, type ReviewSummary } from '../services/reviews';
 import { fieldClass } from '../pages/Login';
+import ReportButton from './ReportButton';
 import { StarPicker, Stars } from './Stars';
 
 export default function Reviews({ slug }: { slug: string }) {
@@ -155,6 +156,7 @@ export default function Reviews({ slug }: { slug: string }) {
                     <Stars value={r.rating} size={18} />
                   </div>
                   {r.comment && <p className="mt-3 whitespace-pre-line">{r.comment}</p>}
+                  {!r.mine && r.comment && <ReportButton kind="review" targetId={r.id} label="Denunciar comentário" className="mt-3" />}
                 </li>
               ))}
             </ul>

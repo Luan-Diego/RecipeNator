@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import adminRouter from './routes/admin.js';
 import authRouter from './routes/auth.js';
 import categoriesRouter from './routes/categories.js';
 import collectionsRouter from './routes/collections.js';
@@ -13,6 +14,7 @@ import favoritesRouter from './routes/favorites.js';
 import healthRouter from './routes/health.js';
 import mealPlanRouter from './routes/mealPlan.js';
 import recipesRouter from './routes/recipes.js';
+import reportsRouter from './routes/reports.js';
 import reviewsRouter from './routes/reviews.js';
 import uploadsRouter from './routes/uploads.js';
 
@@ -35,6 +37,8 @@ app.use('/api/collections', collectionsRouter);
 app.use('/api/prices', pricesRouter);
 app.use('/api/nutrition', nutritionRouter);
 app.use('/api/meal-plan', mealPlanRouter);
+app.use('/api/reports', reportsRouter);
+app.use('/api/admin', adminRouter);
 // Próximas rotas: /api/tags ...
 
 app.use((_req, res) => {

@@ -35,7 +35,7 @@ router.get(
     }
     const { category, diet, cuisine, tag, q, featured, sort, page, limit } = parsed.data;
 
-    const filter: Record<string, unknown> = {};
+    const filter: Record<string, unknown> = { hidden: { $ne: true } };
     if (category) filter.category = category;
     if (diet) filter.diets = diet;
     if (cuisine) filter.cuisine = cuisine;
@@ -121,7 +121,7 @@ router.get(
     if (terms.length === 0) return res.status(400).json({ message: 'Não entendi os ingredientes. Tente: frango, arroz, tomate' });
 
     const regexes = terms.map(termRegex);
-    const docs = await Recipe.find({ 'ingredients.name': { $in: regexes } })
+    const docs = await Recipe.find({ 'ingredients.name': { $in: regexes }, hidden: { $ne: true } })
       .select('title slug category cuisine diets imageUrl source ratingAvg ratingCount ingredients.name')
       .limit(300)
       .lean();
@@ -220,7 +220,7 @@ router.post(
 router.get(
   '/:slug',
   asyncHandler(async (req, res) => {
-    const recipe = await Recipe.findOne({ slug: req.params.slug }).populate('author', 'name').lean();
+    const recipe = await Recipe.findOne({ slug: req.params.slug, hidden: { $ne: true } }).populate('author', 'name').lean();
     if (!recipe) return res.status(404).json({ message: 'Receita não encontrada' });
     res.json(recipe);
   }),

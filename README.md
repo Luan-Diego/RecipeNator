@@ -89,6 +89,18 @@ cd client && npm install && npm run dev    # http://localhost:5173
   Ingredientes sem dados ou sem quantidade ("a gosto") ficam de fora, e o site lista quais.
 - API: `POST /api/nutrition/lookup` com `{ "names": ["Arroz"], "lang": "pt" }`.
 
+## Painel de administração e denúncias
+
+- **Virar admin:** crie a conta no site e rode, em `server/`: `npm run make-admin -- seu@email.com` (com `--remove` para tirar).
+  Depois de entrar, aparece o link **Admin** no topo (`/admin`). O servidor confere o papel no banco em toda chamada de `/api/admin`.
+- **Denúncias:** quem está logado vê "Denunciar esta receita" e "Denunciar comentário" (motivo + detalhes). Denunciar duas vezes a mesma coisa
+  não cria duplicata. No painel: remover o comentário, ocultar a receita, marcar como resolvida, descartar ou reabrir.
+- **Receitas:** busca por título e filtros (de usuários, ocultas, sem foto, em destaque). Ocultar tira do site (lista, busca, explorar,
+  favoritos e coleções) sem apagar; destacar entra em "Escolhas do RecipeNator"; apagar só vale para receitas de usuários.
+- **Trocar foto:** informe o endereço https da imagem (e o crédito); o Cloudinary copia para a sua conta. Use só fotos que você pode usar.
+- API: `POST /api/reports` (login) e, só para admin, `GET /api/admin/stats`, `GET|PATCH /api/admin/reports`,
+  `DELETE /api/admin/reviews/:id`, `GET|PATCH|DELETE /api/admin/recipes`, `POST /api/admin/recipes/:id/photo`.
+
 ## Receitas da TheMealDB (API gratuita)
 
 Com a API e o MongoDB rodando, importe algumas receitas por categoria:

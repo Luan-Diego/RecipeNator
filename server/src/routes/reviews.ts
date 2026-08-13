@@ -24,7 +24,7 @@ const writeLimiter = rateLimit({
   message: { message: 'Muitas avaliações em pouco tempo. Tente de novo mais tarde.' },
 });
 
-async function recomputeSummary(recipeId: Types.ObjectId) {
+export async function recomputeSummary(recipeId: Types.ObjectId) {
   const [agg] = await Review.aggregate<{ avg: number; count: number }>([
     { $match: { recipe: recipeId } },
     { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },

@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import Admin from './pages/Admin';
 import Calendar from './pages/Calendar';
 import CollectionDetail from './pages/CollectionDetail';
 import Collections from './pages/Collections';
@@ -83,6 +84,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ShoppingList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <Admin />
               </ProtectedRoute>
             }
           />

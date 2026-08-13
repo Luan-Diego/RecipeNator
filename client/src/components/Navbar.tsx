@@ -39,6 +39,11 @@ export default function Navbar() {
               <Link to="/costs" className="px-2 py-3 font-semibold hover:text-tomato">
                 Custos
               </Link>
+              {user.role === 'admin' && (
+                <Link to="/admin" className="px-2 py-3 font-semibold hover:text-tomato">
+                  Admin
+                </Link>
+              )}
               <span className="hidden px-2 font-semibold sm:inline">Olá, {user.name.split(' ')[0]}</span>
               <button type="button" onClick={() => void logout()} className="px-2 py-3 font-semibold hover:text-tomato">
                 Sair

@@ -66,11 +66,11 @@ router.get(
     const collection = await Collection.findOne({ _id: req.params.id, user: res.locals.userId })
       .populate({
         path: 'recipes',
-        select: 'title slug category cuisine diets imageUrl source ratingAvg ratingCount',
+        select: 'title slug category cuisine diets imageUrl source ratingAvg ratingCount hidden',
       })
       .lean();
     if (!collection) return notFound(res);
-    res.json({ id: String(collection._id), name: collection.name, items: collection.recipes });
+    res.json({ id: String(collection._id), name: collection.name, items: collection.recipes.filter((r) => !(r as unknown as { hidden?: boolean }).hidden) });
   }),
 );
 

@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "seed": "tsx src/scripts/seed.ts",
     "photos": "tsx src/scripts/photos.ts",
+    "make-admin": "tsx src/scripts/makeAdmin.ts",
     "import:mealdb": "tsx src/scripts/importMealDb.ts"
   },
   "dependencies": {

@@ -10,12 +10,13 @@ router.get(
   asyncHandler(async (_req, res) => {
     const [cuisines, tags] = await Promise.all([
       Recipe.aggregate<{ _id: string; count: number }>([
-        { $match: { cuisine: { $nin: [null, ''] } } },
+        { $match: { cuisine: { $nin: [null, ''] }, hidden: { $ne: true } } },
         { $group: { _id: '$cuisine', count: { $sum: 1 } } },
         { $sort: { count: -1, _id: 1 } },
         { $limit: 40 },
       ]),
       Recipe.aggregate<{ _id: string; count: number }>([
+        { $match: { hidden: { $ne: true } } },
         { $unwind: '$tags' },
         { $group: { _id: '$tags', count: { $sum: 1 } } },
         { $sort: { count: -1, _id: 1 } },

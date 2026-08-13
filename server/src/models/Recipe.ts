@@ -30,6 +30,8 @@ const recipeSchema = new Schema(
     author: { type: Schema.Types.ObjectId, ref: 'User' }, // só em receitas publicadas por usuários
     // Resumo das avaliações (recalculado a cada avaliação criada, alterada ou removida)
     // Destaque na Home ("Escolhas do RecipeNator"); menor número aparece primeiro
+    // Oculta do site (moderação). A receita continua no banco.
+    hidden: { type: Boolean, default: false, index: true },
     featured: { type: Boolean, default: false, index: true },
     featuredOrder: { type: Number, default: 0 },
     ratingAvg: { type: Number, default: 0 },

@@ -13,9 +13,10 @@ router.get(
   '/',
   asyncHandler(async (_req, res) => {
     const user = await User.findById(res.locals.userId)
-      .populate({ path: 'favorites', select: 'title slug category cuisine diets imageUrl' })
+      .populate({ path: 'favorites', select: 'title slug category cuisine diets imageUrl hidden' })
       .lean();
-    res.json({ items: user?.favorites ?? [] });
+    const items = (user?.favorites ?? []).filter((r) => !(r as unknown as { hidden?: boolean }).hidden);
+    res.json({ items });
   }),
 );
 
