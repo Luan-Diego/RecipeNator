@@ -101,6 +101,19 @@ cd client && npm install && npm run dev    # http://localhost:5173
 - API: `POST /api/reports` (login) e, só para admin, `GET /api/admin/stats`, `GET|PATCH /api/admin/reports`,
   `DELETE /api/admin/reviews/:id`, `GET|PATCH|DELETE /api/admin/recipes`, `POST /api/admin/recipes/:id/photo`.
 
+## Tempo de preparo e recomendações
+
+- **Tempo de preparo:** cada receita pode ter o campo `prepMinutes` (tempo total estimado). As 14 da casa já vêm com tempo
+  (`minutes` em `server/src/data/curatedRecipes.ts`, estimativas minhas: revise se quiser); em receitas de usuários é um campo opcional no
+  formulário. A biblioteca filtra por "Até 15 / 30 / 60 min" (`/recipes?time=30`, API `?maxMinutes=30`) e o atalho da Home usa esse filtro.
+  Receitas sem tempo informado (as importadas da TheMealDB) não aparecem quando o filtro está ligado.
+- **Você também pode gostar:** na página da receita, até 4 parecidas. `GET /api/recipes/:slug/similar`.
+- **Para você:** na Home, para quem está logado, até 8 sugestões a partir das receitas favoritas e das avaliadas com 4 ou 5.
+  `GET /api/recipes/recommended` (login). Sem favoritos nem avaliações, o bloco não aparece.
+- Como funciona (`server/src/services/recommend.ts`, sem IA): compara categoria, culinária, hashtags, estilo vegetariano/vegano e
+  palavras dos ingredientes (ignora sal, água, óleo, azeite, pimenta, açúcar), com um pequeno peso para receitas bem avaliadas.
+  Receitas ocultas nunca são sugeridas. Cada card mostra o motivo ("mesma categoria · ingredientes parecidos").
+
 ## Receitas da TheMealDB (API gratuita)
 
 Com a API e o MongoDB rodando, importe algumas receitas por categoria:

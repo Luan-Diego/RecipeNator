@@ -25,6 +25,8 @@ type ApiRecipe = {
   imageUrl?: string;
   ratingAvg?: number;
   ratingCount?: number;
+  prepMinutes?: number;
+  why?: string;
 };
 
 type ApiList = { items: ApiRecipe[]; page: number; limit: number; total: number };
@@ -36,6 +38,7 @@ export type RecipeQuery = {
   tag?: string;
   q?: string;
   featured?: boolean;
+  maxMinutes?: number;
   sort?: 'title' | 'recent' | 'featured';
   page?: number;
   limit?: number;
@@ -47,6 +50,14 @@ export async function fetchDiscover(): Promise<{ cuisines: Facet[]; tags: Facet[
   const res = await fetch('/api/discover');
   if (!res.ok) throw new Error(`API respondeu ${res.status}`);
   return (await res.json()) as { cuisines: Facet[]; tags: Facet[] };
+}
+
+/** 45 -> "45 min"; 90 -> "1h30". */
+export function formatMinutes(m: number): string {
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h}h${String(r).padStart(2, '0')}` : `${h}h`;
 }
 
 export function dietOf(diets: string[] = []): Diet | undefined {
@@ -63,6 +74,8 @@ function toCard(r: ApiRecipe, index: number, plant: boolean): RecipeCardData {
     diet,
     imageUrl: r.imageUrl ? optimizeImage(r.imageUrl) : undefined,
     plate: r.imageUrl ? undefined : plateFor(r.slug, diet, r.category),
+    time: r.prepMinutes ? formatMinutes(r.prepMinutes) : undefined,
+    why: r.why,
     rating: r.ratingCount ? (r.ratingAvg ?? 0).toFixed(1).replace('.', ',') : undefined,
     bg: plant ? greenTint : warmTints[index % warmTints.length],
   };
@@ -82,6 +95,7 @@ export type NewRecipe = {
   ingredients: { name: string; measure: string }[];
   steps: string[];
   imageUrl?: string;
+  prepMinutes?: number;
 };
 
 /** Publica uma receita (exige login). Devolve o slug da nova receita. */
@@ -122,6 +136,20 @@ export async function fetchRecipePage(query: RecipeQuery = {}): Promise<RecipePa
 
 export async function fetchRecipes(query: RecipeQuery = {}): Promise<RecipeCardData[]> {
   return (await fetchRecipePage(query)).items;
+}
+
+/** Receitas parecidas com a da página (mesmo estilo, categoria, ingredientes). */
+export async function fetchSimilar(slug: string): Promise<RecipeCardData[]> {
+  const res = await fetch(`/api/recipes/${encodeURIComponent(slug)}/similar`);
+  if (!res.ok) return [];
+  return mapCards(((await res.json()) as { items: ApiRecipe[] }).items);
+}
+
+/** Sugestões para a pessoa logada, a partir de favoritos e avaliações. Vazio se ainda não há sinais. */
+export async function fetchRecommended(): Promise<RecipeCardData[]> {
+  const res = await fetch('/api/recipes/recommended');
+  if (!res.ok) return [];
+  return mapCards(((await res.json()) as { items: ApiRecipe[] }).items);
 }
 
 export type IngredientMatch = { card: RecipeCardData; matched: string[]; missing: number };

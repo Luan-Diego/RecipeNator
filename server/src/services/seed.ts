@@ -21,6 +21,7 @@ export async function seedCuratedRecipes(): Promise<number> {
       steps: r.steps,
       language: 'pt',
       isImported: false,
+      prepMinutes: r.minutes,
     };
 
     try {

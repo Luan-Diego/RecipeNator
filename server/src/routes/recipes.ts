@@ -6,6 +6,9 @@ import { categories } from '../config/categories.js';
 import { isAllowedImageUrl } from '../config/cloudinary.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { Recipe } from '../models/Recipe.js';
+import { Review } from '../models/Review.js';
+import { User } from '../models/User.js';
+import { buildProfile, scoreRecipe, type Signature } from '../services/recommend.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { slugify } from '../utils/slugify.js';
 
@@ -20,6 +23,7 @@ const listQuery = z.object({
   tag: z.string().trim().min(1).max(30).optional(),
   q: z.string().trim().min(1).max(80).optional(),
   featured: z.enum(['true', 'false']).optional(),
+  maxMinutes: z.coerce.number().int().min(5).max(1440).optional(),
   sort: z.enum(['title', 'recent', 'featured']).default('title'),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(48).default(12),
@@ -33,7 +37,7 @@ router.get(
     if (!parsed.success) {
       return res.status(400).json({ message: 'Parâmetros inválidos', errors: parsed.error.flatten().fieldErrors });
     }
-    const { category, diet, cuisine, tag, q, featured, sort, page, limit } = parsed.data;
+    const { category, diet, cuisine, tag, q, featured, maxMinutes, sort, page, limit } = parsed.data;
 
     const filter: Record<string, unknown> = { hidden: { $ne: true } };
     if (category) filter.category = category;
@@ -41,6 +45,7 @@ router.get(
     if (cuisine) filter.cuisine = cuisine;
     if (tag) filter.tags = tag.replace(/^#/, '').toLowerCase();
     if (q) filter.$text = { $search: q };
+    if (maxMinutes) filter.prepMinutes = { $gt: 0, $lte: maxMinutes };
     if (featured === 'true') filter.featured = true;
     if (featured === 'false') filter.featured = { $ne: true };
 
@@ -49,7 +54,7 @@ router.get(
 
     const [items, total] = await Promise.all([
       Recipe.find(filter)
-        .select('title slug category cuisine diets imageUrl source ratingAvg ratingCount')
+        .select('title slug category cuisine diets imageUrl source ratingAvg ratingCount prepMinutes')
         .sort(sortBy)
         .skip((page - 1) * limit)
         .limit(limit)
@@ -122,7 +127,7 @@ router.get(
 
     const regexes = terms.map(termRegex);
     const docs = await Recipe.find({ 'ingredients.name': { $in: regexes }, hidden: { $ne: true } })
-      .select('title slug category cuisine diets imageUrl source ratingAvg ratingCount ingredients.name')
+      .select('title slug category cuisine diets imageUrl source ratingAvg ratingCount prepMinutes ingredients.name')
       .limit(300)
       .lean();
 
@@ -138,6 +143,57 @@ router.get(
       (a, b) => b.matched.length - a.matched.length || a.missing - b.missing || a.title.localeCompare(b.title, 'pt'),
     );
     res.json({ terms, total: scored.length, items: scored.slice(0, parsed.data.limit) });
+  }),
+);
+
+const CARD_FIELDS = 'title slug category cuisine diets imageUrl source ratingAvg ratingCount prepMinutes';
+const SIGNATURE_FIELDS = `${CARD_FIELDS} tags ingredients.name`;
+
+/** Ordena candidatas por semelhança com o perfil e devolve as melhores, sem os campos de apoio. */
+function rank(candidates: (Signature & { tags?: unknown; ingredients?: unknown })[], profile: ReturnType<typeof buildProfile>, limit: number) {
+  return candidates
+    .map((c) => ({ c, ...scoreRecipe(c, profile) }))
+    .filter((x) => x.score > 0.5)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ c, why }) => {
+      const { tags: _t, ingredients: _i, ...card } = c;
+      return { ...card, why };
+    });
+}
+
+// GET /api/recipes/recommended  (exige login)
+// Perfil = favoritas + receitas avaliadas com 4 ou 5. Sem nada disso devolve vazio (a Home esconde o bloco).
+router.get(
+  '/recommended',
+  requireAuth,
+  asyncHandler(async (_req, res) => {
+    const userId = res.locals.userId as string;
+    const [user, liked] = await Promise.all([
+      User.findById(userId).select('favorites').lean(),
+      Review.find({ user: userId, rating: { $gte: 4 } }).select('recipe').lean(),
+    ]);
+    const likedIds = [...new Set([...(user?.favorites ?? []).map(String), ...liked.map((r) => String(r.recipe))])];
+    if (likedIds.length === 0) return res.json({ items: [] });
+
+    const base = await Recipe.find({ _id: { $in: likedIds }, hidden: { $ne: true } }).select(SIGNATURE_FIELDS).lean();
+    const candidates = await Recipe.find({ _id: { $nin: likedIds }, hidden: { $ne: true } }).select(SIGNATURE_FIELDS).limit(500).lean();
+    const items = rank(candidates, buildProfile(base), 8).map((r) => ({
+      ...r,
+      why: r.why ? `Combina com o que você gosta: ${r.why}` : 'Combina com o que você gosta',
+    }));
+    res.json({ items });
+  }),
+);
+
+// GET /api/recipes/:slug/similar
+router.get(
+  '/:slug/similar',
+  asyncHandler(async (req, res) => {
+    const base = await Recipe.findOne({ slug: req.params.slug, hidden: { $ne: true } }).select(SIGNATURE_FIELDS).lean();
+    if (!base) return res.status(404).json({ message: 'Receita não encontrada' });
+    const candidates = await Recipe.find({ _id: { $ne: base._id }, hidden: { $ne: true } }).select(SIGNATURE_FIELDS).limit(500).lean();
+    res.json({ items: rank(candidates, buildProfile([base]), 4) });
   }),
 );
 
@@ -157,6 +213,7 @@ const createSchema = z.object({
     .min(1, 'Adicione pelo menos um ingrediente')
     .max(40),
   imageUrl: z.string().url().max(500).optional(),
+  prepMinutes: z.number().int().min(1).max(1440).optional(),
   steps: z.array(z.string().trim().min(1, 'Preencha todos os passos').max(1000)).min(1, 'Adicione pelo menos um passo').max(40),
 });
 
@@ -204,6 +261,7 @@ router.post(
       tags,
       ingredients: data.ingredients,
       steps: data.steps,
+      prepMinutes: data.prepMinutes,
       imageUrl: data.imageUrl ?? '',
       language: 'pt',
       source: 'user',

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import RecipeCard from '../components/RecipeCard';
 import { Wordmark } from '../components/Logo';
+import RecommendedRecipes from '../components/RecommendedRecipes';
+import { useAuth } from '../context/AuthContext';
+import { fetchRecommended } from '../services/api';
 import { categories, dietFilters, plantBased as plantFallback, trending as trendingFallback } from '../data/sample';
 import { eventParts, recipesLink, upcomingEvents } from '../data/events';
 import { useRecipes } from '../hooks/useRecipes';
@@ -16,6 +19,7 @@ function chipClass(label: string) {
 
 export default function Home() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [ingredientText, setIngredientText] = useState('');
   const { items: picks } = useRecipes({ featured: true, sort: 'featured', limit: 6 }, trendingFallback.slice(0, 6));
   const { items: trending } = useRecipes({ featured: false, sort: 'recent', limit: 8 }, []);
@@ -96,6 +100,19 @@ export default function Home() {
           </figure>
         </div>
       </section>
+
+      {/* PARA VOCÊ: só para quem está logado e já favoritou ou avaliou receitas */}
+      {user && (
+        <div className={container}>
+          <RecommendedRecipes
+            key={user.id}
+            title="Para você"
+            subtitle="Sugestões a partir das suas receitas favoritas e bem avaliadas."
+            load={fetchRecommended}
+            className="pt-14"
+          />
+        </div>
+      )}
 
       {/* ESTILOS */}
       <section className="border-y border-line bg-paper">

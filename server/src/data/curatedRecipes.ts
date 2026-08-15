@@ -14,6 +14,8 @@ export type CuratedRecipe = {
   tags: string[];
   ingredients: { name: string; measure: string }[];
   steps: string[];
+  /** Tempo total estimado, em minutos (sem contar descanso ou geladeira longos). */
+  minutes: number;
   featured: boolean;
   featuredOrder: number;
 };
@@ -21,6 +23,7 @@ export type CuratedRecipe = {
 export const curatedRecipes: CuratedRecipe[] = [
   {
     title: 'Moqueca baiana de peixe',
+    minutes: 50,
     category: 'almoco-e-jantar',
     cuisine: 'Brasileira',
     diets: [],
@@ -49,6 +52,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Pão de queijo mineiro',
+    minutes: 50,
     category: 'lanches-e-petiscos',
     cuisine: 'Brasileira',
     diets: ['vegetariana'],
@@ -73,6 +77,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Bolo de cenoura com cobertura de chocolate',
+    minutes: 60,
     category: 'doces-e-sobremesas',
     cuisine: 'Brasileira',
     diets: ['vegetariana'],
@@ -101,6 +106,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Strogonoff de frango',
+    minutes: 35,
     category: 'almoco-e-jantar',
     cuisine: 'Brasileira',
     diets: [],
@@ -128,6 +134,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Pizza margherita caseira',
+    minutes: 90,
     category: 'massas-e-pizzas',
     cuisine: 'Italiana',
     diets: ['vegetariana'],
@@ -156,6 +163,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Curry de grão-de-bico e espinafre',
+    minutes: 30,
     category: 'almoco-e-jantar',
     cuisine: 'Indiana',
     diets: ['vegana', 'vegetariana'],
@@ -185,6 +193,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Risoto cremoso de cogumelos',
+    minutes: 45,
     category: 'almoco-e-jantar',
     cuisine: 'Italiana',
     diets: ['vegetariana'],
@@ -213,6 +222,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Pudim de leite condensado',
+    minutes: 90,
     category: 'doces-e-sobremesas',
     cuisine: 'Brasileira',
     diets: ['vegetariana'],
@@ -235,6 +245,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Brigadeiro de panela',
+    minutes: 20,
     category: 'doces-e-sobremesas',
     cuisine: 'Brasileira',
     diets: ['vegetariana'],
@@ -256,6 +267,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Macarrão ao molho de tomate fresco e manjericão',
+    minutes: 30,
     category: 'massas-e-pizzas',
     cuisine: 'Italiana',
     diets: ['vegana', 'vegetariana'],
@@ -279,6 +291,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Tacos de cogumelos',
+    minutes: 25,
     category: 'almoco-e-jantar',
     cuisine: 'Mexicana',
     diets: ['vegana', 'vegetariana'],
@@ -307,6 +320,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Panquecas americanas',
+    minutes: 25,
     category: 'cafe-da-manha-e-brunch',
     cuisine: 'Americana',
     diets: ['vegetariana'],
@@ -332,6 +346,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Tapioca de queijo',
+    minutes: 10,
     category: 'cafe-da-manha-e-brunch',
     cuisine: 'Brasileira',
     diets: ['vegetariana'],
@@ -353,6 +368,7 @@ export const curatedRecipes: CuratedRecipe[] = [
   },
   {
     title: 'Salada morna de lentilha',
+    minutes: 30,
     category: 'almoco-e-jantar',
     cuisine: 'Mediterrânea',
     diets: ['vegana', 'vegetariana'],

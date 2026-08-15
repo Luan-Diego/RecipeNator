@@ -14,6 +14,7 @@ export default function CreateRecipe() {
   const [vegetarian, setVegetarian] = useState(false);
   const [vegan, setVegan] = useState(false);
   const [tags, setTags] = useState('');
+  const [minutes, setMinutes] = useState('');
   const [ingredients, setIngredients] = useState<Ingredient[]>([{ name: '', measure: '' }]);
   const [steps, setSteps] = useState<string[]>(['']);
   const [error, setError] = useState('');
@@ -68,6 +69,7 @@ export default function CreateRecipe() {
       setStage('publish');
       const { slug } = await createRecipe({
         imageUrl,
+        prepMinutes: Number(minutes) >= 1 ? Math.min(1440, Math.round(Number(minutes))) : undefined,
         title,
         category,
         cuisine: cuisine.trim() || undefined,
@@ -144,6 +146,19 @@ export default function CreateRecipe() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="flex min-w-[160px] flex-col gap-1.5 font-semibold">
+              Tempo total (min)
+              <input
+                type="number"
+                min={1}
+                max={1440}
+                inputMode="numeric"
+                value={minutes}
+                onChange={(e) => setMinutes(e.target.value)}
+                className={`${fieldClass} font-normal`}
+                placeholder="Ex.: 40"
+              />
             </label>
             <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 font-semibold">
               Culinária (opcional)

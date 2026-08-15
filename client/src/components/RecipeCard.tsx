@@ -69,6 +69,7 @@ export default function RecipeCard({ recipe, plant = false }: Props) {
             recipe.title
           )}
         </h3>
+        {recipe.why && <p className="mt-1 text-[14px] text-cacau">{recipe.why}</p>}
         {plant ? (
           <div className="text-[15px] font-medium text-herb">{recipe.meta}</div>
         ) : (

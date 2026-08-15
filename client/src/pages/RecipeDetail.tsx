@@ -9,7 +9,8 @@ import Reviews from '../components/Reviews';
 import SaveToCollection from '../components/SaveToCollection';
 import ShareButton from '../components/ShareButton';
 import Substitutions from '../components/Substitutions';
-import { categoryName, dietOf, fetchRecipe } from '../services/api';
+import RecommendedRecipes from '../components/RecommendedRecipes';
+import { categoryName, dietOf, fetchRecipe, fetchSimilar, formatMinutes } from '../services/api';
 import type { RecipeDetail as Recipe } from '../types';
 import { optimizeImage } from '../utils/image';
 import { plateFor } from '../utils/plate';
@@ -126,6 +127,11 @@ export default function RecipeDetail() {
             {[recipe.cuisine, categoryName(recipe.category)].filter(Boolean).join(' · ')}
           </div>
           <h1 className="text-[clamp(36px,5vw,64px)] leading-[1.02] tracking-[-0.03em]">{recipe.title}</h1>
+          {recipe.prepMinutes && (
+            <p className="text-lg font-semibold text-roast">
+              Tempo total: {formatMinutes(recipe.prepMinutes)} <span className="text-[14px] font-normal text-cacau">(estimado)</span>
+            </p>
+          )}
           {recipe.tags.length > 0 && (
             <ul className="flex flex-wrap gap-2 text-[15px] text-cacau">
               {recipe.tags.map((t) => (
@@ -282,6 +288,12 @@ export default function RecipeDetail() {
           </ol>
         </section>
       </div>
+      <RecommendedRecipes
+        key={recipe.slug}
+        title="Você também pode gostar"
+        subtitle="Parecidas com esta: mesma categoria, estilo ou ingredientes."
+        load={() => fetchSimilar(recipe.slug)}
+      />
       <Reviews slug={recipe.slug} />
     </article>
   );

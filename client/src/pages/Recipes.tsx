@@ -20,6 +20,7 @@ function RecipeLibrary() {
   const cuisine = params.get('cuisine')?.trim().slice(0, 40) || undefined;
   const tag = params.get('tag')?.trim().replace(/^#/, '').slice(0, 30) || undefined;
   const featured = params.get('featured') === 'true' ? true : undefined;
+  const maxMinutes = [15, 30, 60].includes(Number(params.get('time'))) ? Number(params.get('time')) : undefined;
   const page = Math.max(1, Number(params.get('page')) || 1);
 
   const [data, setData] = useState<RecipePage | null>(null);
@@ -32,13 +33,13 @@ function RecipeLibrary() {
     let cancelled = false;
     setData(null);
     setError(false);
-    fetchRecipePage({ category, diet, cuisine, tag, q, featured, sort: featured ? 'featured' : undefined, page, limit: LIMIT })
+    fetchRecipePage({ category, diet, cuisine, tag, q, featured, maxMinutes, sort: featured ? 'featured' : undefined, page, limit: LIMIT })
       .then((r) => !cancelled && setData(r))
       .catch(() => !cancelled && setError(true));
     return () => {
       cancelled = true;
     };
-  }, [category, diet, cuisine, tag, q, featured, page]);
+  }, [category, diet, cuisine, tag, q, featured, maxMinutes, page]);
 
   function update(key: string, value: string | undefined) {
     const next = new URLSearchParams(params);
@@ -124,6 +125,22 @@ function RecipeLibrary() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <span className="mr-2 text-[15px] font-semibold">Tempo de preparo</span>
+        {[15, 30, 60].map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={maxMinutes === m}
+            onClick={() => update('time', maxMinutes === m ? undefined : String(m))}
+            className={`${chip} ${maxMinutes === m ? 'border-espresso bg-espresso text-cream' : 'border-[#C9AE8E]'}`}
+          >
+            Até {m} min
+          </button>
+        ))}
+        {maxMinutes && <span className="text-[14px] text-cacau">Só aparecem receitas com tempo informado.</span>}
       </div>
 
       {(cuisine || tag || featured) && (

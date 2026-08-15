@@ -21,6 +21,7 @@ const recipeSchema = new Schema(
     imageUrl: { type: String, default: '' }, // URL da fonte (hotlink); não guardamos o arquivo
     imageCredit: { type: String, default: '' }, // nome do fotógrafo (fotos do Pixabay)
     imageCreditUrl: { type: String, default: '' }, // página da foto, para o crédito
+    prepMinutes: { type: Number, min: 1, max: 1440, index: true }, // tempo total estimado, em minutos
     language: { type: String, default: 'en' }, // as receitas importadas vêm em inglês
     // Origem do conteúdo
     source: { type: String, required: true }, // ex.: 'themealdb'

@@ -14,6 +14,8 @@ export type RecipeCardData = {
   bg: string;
   plate?: { variant: PlateVariant; c1: string; c2: string; c3: string };
   time?: string;
+  /** Motivo da recomendação, quando a receita foi sugerida por semelhança. */
+  why?: string;
   level?: string;
   rating?: string;
 };
@@ -32,6 +34,8 @@ export type RecipeDetail = {
   /** Crédito da foto, ex.: "Maria Silva no Pixabay". */
   imageCredit?: string;
   imageCreditUrl?: string;
+  /** Tempo total estimado, em minutos. */
+  prepMinutes?: number;
   language: string;
   source: string;
   sourceUrl?: string;
