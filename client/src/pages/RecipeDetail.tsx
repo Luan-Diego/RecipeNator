@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import GuidedMode from '../components/GuidedMode';
 import HeartButton from '../components/HeartButton';
 import PlateIllustration from '../components/PlateIllustration';
 import RecipeCost from '../components/RecipeCost';
@@ -33,6 +34,7 @@ export default function RecipeDetail() {
   const [servings, setServings] = useState(BASE_SERVINGS);
   const [unitMode, setUnitMode] = useState<UnitMode>('original');
   const [done, setDone] = useState<Set<number>>(new Set());
+  const [guided, setGuided] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +42,7 @@ export default function RecipeDetail() {
     setError(false);
     setServings(BASE_SERVINGS);
     setDone(new Set());
+    setGuided(false);
     fetchRecipe(slug)
       .then((r) => !cancelled && setRecipe(r))
       .catch(() => !cancelled && setError(true));
@@ -256,7 +259,14 @@ export default function RecipeDetail() {
         </section>
 
         <section className="min-w-0 flex-[2_1_480px]">
-          <h2 className="text-3xl tracking-[-0.02em]">Modo de preparo</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-3xl tracking-[-0.02em]">Modo de preparo</h2>
+            {recipe.steps.length > 0 && (
+              <button type="button" onClick={() => setGuided(true)} className="btn-primary print:hidden">
+                Cozinhar passo a passo
+              </button>
+            )}
+          </div>
           <ol className="mt-5 flex flex-col gap-4">
             {recipe.steps.map((step, i) => {
               const checked = done.has(i);
@@ -294,6 +304,17 @@ export default function RecipeDetail() {
         subtitle="Parecidas com esta: mesma categoria, estilo ou ingredientes."
         load={() => fetchSimilar(recipe.slug)}
       />
+      {guided && (
+        <GuidedMode
+          title={recipe.title}
+          steps={recipe.steps}
+          ingredients={recipe.ingredients.map((ing) => {
+            const shown = convertMeasure(scaleMeasure(ing.measure, factor), ing.name, unitMode);
+            return { name: ing.name, text: `${shown.approx ? '≈ ' : ''}${shown.text}` };
+          })}
+          onClose={() => setGuided(false)}
+        />
+      )}
       <Reviews slug={recipe.slug} />
     </article>
   );

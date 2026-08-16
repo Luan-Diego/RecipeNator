@@ -114,6 +114,14 @@ cd client && npm install && npm run dev    # http://localhost:5173
   palavras dos ingredientes (ignora sal, água, óleo, azeite, pimenta, açúcar), com um pequeno peso para receitas bem avaliadas.
   Receitas ocultas nunca são sugeridas. Cada card mostra o motivo ("mesma categoria · ingredientes parecidos").
 
+## Modo de preparo guiado
+
+- Na página da receita, **Cozinhar passo a passo** abre uma tela cheia com um passo por vez (letra grande, barra de progresso,
+  botões Anterior/Próximo e setas do teclado; Esc sai). O botão **Ingredientes** mostra a lista já com as porções e medidas escolhidas.
+- Quando o passo cita um tempo ("asse por 40 minutos", "10 a 15 min", "meia hora"), aparece um **temporizador** com Iniciar, Pausar e Zerar;
+  ao acabar toca um aviso e vibra no celular. Em faixas ("10 a 15 min") usa o menor tempo. A tela fica acesa enquanto o modo está aberto,
+  nos navegadores que permitem. A leitura dos tempos está em `client/src/utils/stepTimer.ts`.
+
 ## Receitas da TheMealDB (API gratuita)
 
 Com a API e o MongoDB rodando, importe algumas receitas por categoria:
