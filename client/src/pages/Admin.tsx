@@ -69,7 +69,7 @@ function ReportsTab({ onChange }: { onChange: () => void }) {
         {items?.map((r) => (
           <li key={r.id} className="rounded-card border border-line bg-paper p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] text-cacau">
-              <span className="font-semibold text-espresso">{r.kind === 'recipe' ? 'Receita' : 'Comentário'} · {reasonLabel(r.reason)}</span>
+              <span className="font-semibold text-espresso">{r.kind === 'recipe' ? 'Receita' : r.kind === 'cook' ? 'Foto "Fiz!"' : 'Comentário'} · {reasonLabel(r.reason)}</span>
               <span>
                 por {r.reporter} em {new Date(r.createdAt).toLocaleDateString('pt-BR')}
               </span>
@@ -83,12 +83,24 @@ function ReportsTab({ onChange }: { onChange: () => void }) {
               </p>
             )}
             {r.review && <p className="mt-2 whitespace-pre-line rounded-xl bg-sand px-4 py-3">“{r.review.comment}” ({r.review.rating}/5)</p>}
+            {r.cook && (
+              <div className="mt-2 flex flex-wrap items-start gap-3 rounded-xl bg-sand p-3">
+                {r.cook.photoUrl && <img src={optimizeImage(r.cook.photoUrl, 'card')} alt="" className="h-24 w-32 rounded-lg object-cover" />}
+                {r.cook.note && <p className="min-w-0 flex-1 whitespace-pre-line">“{r.cook.note}”</p>}
+              </div>
+            )}
+            {r.kind === 'cook' && !r.cook && <p className="mt-2 text-cacau">Este envio já foi removido.</p>}
             {r.kind === 'review' && !r.review && <p className="mt-2 text-cacau">Este comentário já foi removido.</p>}
             {r.note && <p className="mt-2 text-roast">Detalhes: {r.note}</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {r.review && (
                 <button type="button" className={small} onClick={() => confirm('Remover este comentário?') && void act(() => adminApi.deleteReview(r.review!.id))}>
                   Remover comentário
+                </button>
+              )}
+              {r.cook && (
+                <button type="button" className={small} onClick={() => confirm('Remover este envio?') && void act(() => adminApi.deleteCook(r.cook!.id))}>
+                  Remover envio
                 </button>
               )}
               {r.kind === 'recipe' && r.recipe && (

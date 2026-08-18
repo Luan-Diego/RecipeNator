@@ -21,7 +21,7 @@ export const reasonLabel = (key: string) => REASONS.find(([k]) => k === key)?.[1
 export type ReportStatus = 'open' | 'resolved' | 'dismissed';
 export type AdminReport = {
   id: string;
-  kind: 'recipe' | 'review';
+  kind: 'recipe' | 'review' | 'cook';
   reason: string;
   note: string;
   status: ReportStatus;
@@ -29,6 +29,7 @@ export type AdminReport = {
   reporter: string;
   recipe: { id: string; title: string; slug: string; hidden: boolean } | null;
   review: { id: string; comment: string; rating: number } | null;
+  cook: { id: string; photoUrl: string; note: string } | null;
 };
 export type AdminRecipe = {
   id: string;
@@ -52,7 +53,7 @@ export type AdminStats = {
 };
 
 export const reportsApi = {
-  send(kind: 'recipe' | 'review', targetId: string, reason: string, note: string) {
+  send(kind: 'recipe' | 'review' | 'cook', targetId: string, reason: string, note: string) {
     return call('/api/reports', { method: 'POST', body: { kind, targetId, reason, note } });
   },
 };
@@ -65,6 +66,7 @@ export const adminApi = {
   setReportStatus: (id: string, status: ReportStatus) =>
     call(`/api/admin/reports/${id}`, { method: 'PATCH', body: { status } }),
   deleteReview: (id: string) => call(`/api/admin/reviews/${id}`, { method: 'DELETE' }),
+  deleteCook: (id: string) => call(`/api/admin/cooks/${id}`, { method: 'DELETE' }),
   async recipes(q: string, filter: string) {
     const params = new URLSearchParams({ filter });
     if (q) params.set('q', q);

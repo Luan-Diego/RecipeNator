@@ -122,6 +122,16 @@ cd client && npm install && npm run dev    # http://localhost:5173
   ao acabar toca um aviso e vibra no celular. Em faixas ("10 a 15 min") usa o menor tempo. A tela fica acesa enquanto o modo está aberto,
   nos navegadores que permitem. A leitura dos tempos está em `client/src/utils/stepTimer.ts`.
 
+## Fiz essa receita!
+
+- Na página da receita (antes das avaliações), a pessoa logada marca **Eu fiz!** com uma foto opcional do prato e um comentário de até 300
+  caracteres. Uma marcação por pessoa em cada receita; dá para editar ou desfazer. A galeria mostra as 24 mais recentes com foto e o total de pessoas que fizeram.
+- A foto sai pelo mesmo upload assinado do Cloudinary (JPG, PNG ou WebP, até 5 MB), e o servidor só aceita fotos que estejam na sua conta.
+  Sem Cloudinary ligado, o campo de foto some e a marcação funciona só com o comentário.
+- Moderação: cada foto de outra pessoa tem **Denunciar**; no painel de admin a denúncia mostra a foto e o botão **Remover envio**.
+  Apagar uma receita de usuário também apaga os envios dela.
+- API: `GET /api/recipes/:slug/cooks` (público), `PUT` e `DELETE` (login), e `DELETE /api/admin/cooks/:id` (admin).
+
 ## Receitas da TheMealDB (API gratuita)
 
 Com a API e o MongoDB rodando, importe algumas receitas por categoria:

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import CookedIt from '../components/CookedIt';
 import GuidedMode from '../components/GuidedMode';
 import HeartButton from '../components/HeartButton';
 import PlateIllustration from '../components/PlateIllustration';
@@ -315,6 +316,7 @@ export default function RecipeDetail() {
           onClose={() => setGuided(false)}
         />
       )}
+      <CookedIt slug={recipe.slug} />
       <Reviews slug={recipe.slug} />
     </article>
   );

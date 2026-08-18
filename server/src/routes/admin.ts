@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { cloudinary } from '../config/cloudinary.js';
 import { isAllowedImageUrl } from '../config/cloudinary.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
+import { Cook } from '../models/Cook.js';
 import { Collection } from '../models/Collection.js';
 import { Recipe } from '../models/Recipe.js';
 import { Report } from '../models/Report.js';
@@ -44,6 +45,7 @@ router.get(
       .limit(100)
       .populate('recipe', 'title slug hidden')
       .populate('review', 'comment rating user')
+      .populate('cook', 'photoUrl note')
       .populate('reporter', 'name')
       .lean();
 
@@ -51,6 +53,7 @@ router.get(
       items: reports.map((r) => {
         const recipe = r.recipe as unknown as { _id: unknown; title: string; slug: string; hidden?: boolean } | null;
         const review = r.review as unknown as { _id: unknown; comment: string; rating: number } | null;
+        const cook = r.cook as unknown as { _id: unknown; photoUrl: string; note: string } | null;
         const reporter = r.reporter as unknown as { name: string } | null;
         return {
           id: String(r._id),
@@ -62,6 +65,7 @@ router.get(
           reporter: reporter?.name ?? 'Conta removida',
           recipe: recipe ? { id: String(recipe._id), title: recipe.title, slug: recipe.slug, hidden: Boolean(recipe.hidden) } : null,
           review: review ? { id: String(review._id), comment: review.comment, rating: review.rating } : null,
+          cook: cook ? { id: String(cook._id), photoUrl: cook.photoUrl, note: cook.note } : null,
         };
       }),
     });
@@ -94,6 +98,21 @@ router.delete(
     await recomputeSummary(review.recipe);
     await Report.updateMany(
       { review: review._id, status: 'open' },
+      { status: 'resolved', handledBy: res.locals.userId, handledAt: new Date() },
+    );
+    res.json({ ok: true });
+  }),
+);
+
+// DELETE /api/admin/cooks/:id  (remove o "Fiz!" e encerra as denúncias dele)
+router.delete(
+  '/cooks/:id',
+  asyncHandler(async (req, res) => {
+    if (!idOk(req.params.id)) return res.status(400).json({ message: 'Identificador inválido' });
+    const cook = await Cook.findByIdAndDelete(req.params.id);
+    if (!cook) return res.status(404).json({ message: 'Envio não encontrado' });
+    await Report.updateMany(
+      { cook: cook._id, status: 'open' },
       { status: 'resolved', handledBy: res.locals.userId, handledAt: new Date() },
     );
     res.json({ ok: true });
@@ -169,6 +188,7 @@ router.delete(
     await Promise.all([
       Recipe.deleteOne({ _id: recipe._id }),
       Review.deleteMany({ recipe: recipe._id }),
+      Cook.deleteMany({ recipe: recipe._id }),
       Report.deleteMany({ recipe: recipe._id }),
       User.updateMany({ favorites: recipe._id }, { $pull: { favorites: recipe._id } }),
       Collection.updateMany({ recipes: recipe._id }, { $pull: { recipes: recipe._id } }),

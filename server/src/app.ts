@@ -7,6 +7,7 @@ import adminRouter from './routes/admin.js';
 import authRouter from './routes/auth.js';
 import categoriesRouter from './routes/categories.js';
 import collectionsRouter from './routes/collections.js';
+import cooksRouter from './routes/cooks.js';
 import discoverRouter from './routes/discover.js';
 import nutritionRouter from './routes/nutrition.js';
 import pricesRouter from './routes/prices.js';
@@ -28,6 +29,7 @@ app.use(cookieParser());
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/recipes', reviewsRouter); // /api/recipes/:slug/reviews
+app.use('/api/recipes', cooksRouter); // /api/recipes/:slug/cooks
 app.use('/api/recipes', recipesRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/uploads', uploadsRouter);

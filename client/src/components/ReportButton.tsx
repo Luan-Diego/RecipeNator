@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { fieldClass } from '../pages/Login';
 import { REASONS, reportsApi } from '../services/admin';
 
-type Props = { kind: 'recipe' | 'review'; targetId: string; label?: string; className?: string };
+type Props = { kind: 'recipe' | 'review' | 'cook'; targetId: string; label?: string; className?: string };
 
 /** "Denunciar": abre um pequeno formulário com o motivo. Exige login. */
 export default function ReportButton({ kind, targetId, label = 'Denunciar', className = '' }: Props) {
