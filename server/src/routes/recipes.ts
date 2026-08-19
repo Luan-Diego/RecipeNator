@@ -103,7 +103,7 @@ function parseTerms(raw: string): string[] {
   const singular = parts
     .filter((t) => t.length >= 2 && t.length <= 30)
     .map((t) => (t.length > 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t));
-  return [...new Set(singular)].slice(0, 10);
+  return [...new Set(singular)].slice(0, 25);
 }
 
 // Itens que se presume ter em casa: não contam como "faltando"
@@ -111,7 +111,7 @@ const STAPLES = new Set(['sal', 'agua', 'oleo', 'azeite', 'pimenta', 'acucar', '
 const isStaple = (name: string) => normalize(name).split(/[^a-z]+/).some((w) => STAPLES.has(w));
 
 const byIngredientsQuery = z.object({
-  items: z.string().trim().min(1).max(200),
+  items: z.string().trim().min(1).max(700),
   limit: z.coerce.number().int().min(1).max(48).default(24),
 });
 

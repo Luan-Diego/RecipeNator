@@ -36,6 +36,9 @@ export default function Navbar() {
               <Link to="/collections" className="px-2 py-3 font-semibold hover:text-tomato">
                 Coleções
               </Link>
+              <Link to="/pantry" className="px-2 py-3 font-semibold hover:text-tomato">
+                Despensa
+              </Link>
               <Link to="/costs" className="px-2 py-3 font-semibold hover:text-tomato">
                 Custos
               </Link>

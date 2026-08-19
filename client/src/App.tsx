@@ -14,6 +14,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import MealPlanner from './pages/MealPlanner';
 import ShoppingList from './pages/ShoppingList';
+import Pantry from './pages/Pantry';
 import NotFound from './pages/NotFound';
 import Register from './pages/Register';
 import RecipeDetail from './pages/RecipeDetail';
@@ -92,6 +93,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Admin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pantry"
+            element={
+              <ProtectedRoute>
+                <Pantry />
               </ProtectedRoute>
             }
           />

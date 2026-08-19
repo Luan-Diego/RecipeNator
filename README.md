@@ -132,6 +132,17 @@ cd client && npm install && npm run dev    # http://localhost:5173
   Apagar uma receita de usuário também apaga os envios dela.
 - API: `GET /api/recipes/:slug/cooks` (público), `PUT` e `DELETE` (login), e `DELETE /api/admin/cooks/:id` (admin).
 
+## Minha despensa
+
+- `/pantry` (exige login, link **Despensa** no topo): cadastre o que tem em casa, com quantidade (texto livre) e validade opcionais.
+  Limite de 200 itens; cadastrar de novo o mesmo ingrediente atualiza o item.
+- Itens com validade aparecem primeiro os que vencem antes, com aviso ("Vence amanhã", "Venceu há 3 dias"); até 7 dias é "vence logo".
+- **Receitas com o que você tem:** usa a mesma busca por ingredientes (mostra o que você tem e quantos itens faltam). Dá para alternar
+  entre "Tudo da despensa" e "Só o que vence logo". Itens vencidos não entram na busca, que usa até 25 itens.
+- Na página `/search?ingredients=...` aparece o atalho "Usar os ingredientes da minha despensa".
+- API (login obrigatório): `GET/POST /api/pantry`, `DELETE /api/pantry/:id`. A busca `by-ingredients` agora aceita até 25 ingredientes.
+- Ainda não há alertas por e-mail ou notificação de vencimento (o documento trata isso como evolução futura).
+
 ## Receitas da TheMealDB (API gratuita)
 
 Com a API e o MongoDB rodando, importe algumas receitas por categoria:

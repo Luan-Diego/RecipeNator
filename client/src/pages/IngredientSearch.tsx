@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import RecipeCard from '../components/RecipeCard';
+import { useAuth } from '../context/AuthContext';
 import { fetchByIngredients, type IngredientMatch } from '../services/api';
 
 const container = 'mx-auto max-w-7xl px-5 sm:px-10';
@@ -8,6 +9,7 @@ const container = 'mx-auto max-w-7xl px-5 sm:px-10';
 /** "O que dá para fazer com o que eu tenho": receitas ordenadas pelos ingredientes que você já tem. */
 export default function IngredientSearch({ text }: { text: string }) {
   const [, setParams] = useSearchParams();
+  const { user } = useAuth();
   const [value, setValue] = useState(text);
   const [data, setData] = useState<{ terms: string[]; items: IngredientMatch[] } | null>(null);
   const [error, setError] = useState('');
@@ -59,6 +61,13 @@ export default function IngredientSearch({ text }: { text: string }) {
         </button>
       </form>
       <p className="mt-3 text-[15px] text-cacau">Separe os ingredientes por vírgula. Sal, água, óleo e pimenta não contam como faltando.</p>
+      {user && (
+        <p className="mt-1 text-[15px]">
+          <Link to="/pantry" className="font-semibold text-tomato underline underline-offset-2">
+            Usar os ingredientes da minha despensa
+          </Link>
+        </p>
+      )}
 
       <div className="mt-10" aria-live="polite">
         {error && <p className="rounded-card bg-sand p-8 text-lg text-roast">{error}</p>}
